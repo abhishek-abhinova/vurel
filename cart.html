@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cart — VUREL</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* small cart-specific overrides for standalone page */
+    .cart-empty { text-align:center; padding:80px 20px; }
+    .cart-actions { margin-top:20px; display:flex; gap:12px; }
+    .btn-checkout { background:var(--black); color:var(--white); padding:12px 18px; border-radius:8px; font-weight:700; }
+    .btn-secondary { border:1px solid var(--gray-300); padding:10px 14px; border-radius:8px; }
+    .cart-summary { background:var(--card); padding:20px; border-radius:10px; }
+    /* NAV / spacing fixes — paste into style.css (end) */
+:root{
+  --header-height: 80px; /* matches Vurel header */
+  --announcement-height: 44px; /* if you use announcement bar; otherwise 0 */
+}
+
+/* Ensure header sits above everything */
+.header {
+  position: fixed !important;
+  top: var(--announcement-height);
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  z-index: 9999;
+  transition: all .3s ease;
+}
+
+/* When scrolled, header becomes solid (same as vurel) */
+.header.scrolled {
+  background: var(--color-white, #fff);
+  box-shadow: 0 6px 22px rgba(0,0,0,0.06);
+  top: 0;
+}
+
+/* Page content padding so content doesn't sit under header */
+.page-content, main {
+  padding-top: calc(var(--header-height) + var(--announcement-height));
+}
+
+/* Mobile menu ensure full-screen overlay */
+.mobile-menu { display: none; position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,0.95); }
+.mobile-menu.open { display: flex; align-items:flex-start; padding-top: 22px; }
+@media (min-width:900px) { .mobile-menu { display:none !important; } }
+
+  </style>
+</head>
+<body>
+<!-- START: VUREL header (replace old header in cart.html / checkout.html / collections.html) -->
+<header class="header" id="header">
+  <div class="header-inner container">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+
+    <nav class="nav" id="mainNav">
+      <a href="vurel.html">Shop All</a>
+      <a href="collections.html">Collections</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <a href="vurel.html" class="logo">VUREL</a>
+
+    <div class="header-icons">
+      <a href="#" class="header-icon" title="Search">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </a>
+
+      <a href="#" class="header-icon" title="Account">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+
+      <!-- cart link: badge has id cartCount used by JS -->
+      <a href="cart.html" class="header-icon" id="cartLink" title="Cart">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-badge" id="cartCount" style="display:none;">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile menu (paste right after header) -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <span class="logo">VUREL</span>
+    <button class="mobile-menu-close" id="menuClose" aria-label="Close menu">
+      <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="vurel.html">Shop All</a>
+    <a href="collections.html">Collections</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</div>
+<!-- END header -->
+
+  <main class="container cart-page" style="padding-top:40px;">
+    <div class="cart-container">
+      <div>
+        <div class="cart-header">
+          <h1>Shopping Cart</h1>
+          <div class="cart-count-text" id="cartHeaderCount">0 items</div>
+        </div>
+
+        <div class="cart-items" id="cartItemsList">
+          <!-- items will be injected here -->
+        </div>
+      </div>
+
+      <aside class="cart-summary" id="cartSummary">
+        <h3>Order Summary</h3>
+        <div style="margin:12px 0;">
+          <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted)"><span>Shipping</span><span id="shipping">Free</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:700"><span>Total</span><span id="total">₹0</span></div>
+        </div>
+        <div class="cart-actions">
+          <a href="checkout.html"><button class="btn-checkout">Checkout</button></a>
+          <button class="btn-secondary" id="clearCartBtn">Clear Cart</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script>
+const CART_KEY = 'vurel_cart_v1';
+function readCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY))||[] }catch(e){return []} }
+function writeCart(cart){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); renderCart(); }
+
+/* Render cart items */
+function renderCart(){
+  const list = document.getElementById('cartItemsList');
+  const headerCount = document.getElementById('cartHeaderCount');
+  const subtotalEl = document.getElementById('subtotal');
+  const totalEl = document.getElementById('total');
+
+  const cart = readCart();
+  if(cart.length === 0){
+    list.innerHTML = '<div class="cart-empty"><h3>Your cart is empty</h3><p>Add items from the shop to see them here.</p></div>';
+    headerCount.textContent = '0 items';
+    subtotalEl.textContent = '₹0';
+    totalEl.textContent = '₹0';
+    return;
+  }
+
+  headerCount.textContent = `${cart.reduce((s,i)=>s+(i.qty||1),0)} items`;
+
+  list.innerHTML = '';
+  cart.forEach((item, idx) => {
+    const node = document.createElement('div');
+    node.className = 'cart-item';
+    node.innerHTML = `
+      <div class="cart-item-image"><img src="${item.img}" alt=""></div>
+      <div class="cart-item-details">
+        <h3><a href="#">${item.name}</a></h3>
+        <div class="cart-item-meta">Price: ₹${item.price.toLocaleString()}</div>
+        <div class="cart-item-actions">
+          <div class="cart-item-quantity" data-idx="${idx}">
+            <button class="qty-decrease">−</button>
+            <div style="padding:0 12px">${item.qty||1}</div>
+            <button class="qty-increase">+</button>
+          </div>
+          <button class="btn-secondary remove-item" data-idx="${idx}">Remove</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center"><strong>₹${(item.price*(item.qty||1)).toLocaleString()}</strong></div>
+    `;
+    list.appendChild(node);
+  });
+
+  // attach events
+  $$('.qty-decrease').forEach(b=> b.addEventListener('click', (e)=>{
+    const idx = parseInt(e.currentTarget.closest('.cart-item-quantity').dataset.idx);
+    changeQty(idx, -1);
+  }));
+  $$('.qty-increase').forEach(b=> b.addEventListener('click', (e)=>{
+    const idx = parseInt(e.currentTarget.closest('.cart-item-quantity').dataset.idx);
+    changeQty(idx, +1);
+  }));
+  $$('.remove-item').forEach(b=> b.addEventListener('click',(e)=>{
+    const idx = parseInt(e.currentTarget.dataset.idx);
+    removeItem(idx);
+  }));
+
+  // totals
+  const subtotal = cart.reduce((s,i)=> s + (i.price*(i.qty||1)), 0);
+  subtotalEl.textContent = '₹' + subtotal.toLocaleString();
+  totalEl.textContent = '₹' + subtotal.toLocaleString();
+}
+
+/* Helpers */
+function changeQty(idx, delta){
+  const cart = readCart();
+  if(!cart[idx]) return;
+  cart[idx].qty = Math.max(1, (cart[idx].qty||1) + delta);
+  writeCart(cart);
+}
+function removeItem(idx){
+  const cart = readCart();
+  cart.splice(idx,1);
+  writeCart(cart);
+}
+
+/* small $ selector for cart page */
+function $$(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+/* Clear cart */
+document.getElementById('clearCartBtn').addEventListener('click', ()=> {
+  if(confirm('Clear entire cart?')) {
+    localStorage.removeItem(CART_KEY);
+    renderCart();
+  }
+});
+
+/* initial render */
+renderCart();
+</script>
+</body>
+</html>

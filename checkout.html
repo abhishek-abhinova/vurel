@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Checkout — VUREL</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ensure mobile menu overlay + header responsiveness */
+.mobile-menu { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:12000; align-items:flex-start; padding-top:20px; overflow:auto; }
+.mobile-menu.open { display:flex; }
+.mobile-nav { display:flex; flex-direction:column; gap:14px; padding:20px; }
+.menu-btn { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:6px; background:transparent; border:0; cursor:pointer; }
+@media (min-width:900px) {
+  .menu-btn { display:none; }
+  .mobile-menu { display:none !important; }
+}
+
+    /* small checkout-specific styles */
+    .checkout-grid { display:grid; grid-template-columns: 1fr 360px; gap:28px; align-items:start; }
+    @media (max-width:900px){ .checkout-grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(0,0,0,0.04); }
+    .form-row { display:flex; gap:12px; }
+    .form-row .field { flex:1; }
+    label{display:block; font-weight:600; margin-bottom:6px;}
+    input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+      width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ddd; background:transparent;
+    }
+    .summary-item { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px dashed rgba(0,0,0,0.05); }
+    .summary-footer { font-weight:700; font-size:18px; display:flex; justify-content:space-between; margin-top:12px; }
+    .btn-primary { background:var(--black); color:var(--white); padding:12px 16px; border-radius:10px; font-weight:700; border:none; cursor:pointer; }
+    .muted { color:var(--muted); font-size:14px; }
+    .order-confirm { text-align:center; padding:36px; }
+    .small-note { font-size:13px; color:var(--muted); }
+  </style>
+</head>
+<body>
+<!-- START: VUREL header (replace old header in cart.html / checkout.html / collections.html) -->
+<header class="header" id="header">
+  <div class="header-inner container">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button>
+
+    <nav class="nav" id="mainNav">
+      <a href="vurel.html">Shop All</a>
+      <a href="collections.html">Collections</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <a href="vurel.html" class="logo">VUREL</a>
+
+    <div class="header-icons">
+      <a href="#" class="header-icon" title="Search">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </a>
+
+      <a href="#" class="header-icon" title="Account">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+
+      <!-- cart link: badge has id cartCount used by JS -->
+      <a href="cart.html" class="header-icon" id="cartLink" title="Cart">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-badge" id="cartCount" style="display:none;">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile menu (paste right after header) -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-menu-header">
+    <span class="logo">VUREL</span>
+    <button class="mobile-menu-close" id="menuClose" aria-label="Close menu">
+      <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="vurel.html">Shop All</a>
+    <a href="collections.html">Collections</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</div>
+<!-- END header -->
+
+
+  <main class="container" style="padding-top:28px; padding-bottom:80px;">
+    <div class="checkout-grid">
+      <!-- LEFT: form -->
+      <section>
+        <div class="card">
+          <h2>Shipping & Payment</h2>
+          <p class="small-note">Fill shipping details and choose payment method. This is a demo checkout (mock payment).</p>
+
+          <form id="checkoutForm" novalidate>
+            <h4 style="margin-top:14px">Shipping details</h4>
+            <div class="form-row">
+              <div class="field">
+                <label for="fullName">Full name</label>
+                <input id="fullName" name="fullName" type="text" placeholder="Your name" required>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required>
+            </div>
+
+            <div style="margin-top:12px">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" placeholder="+91 98xxxxxxxx" required>
+            </div>
+
+            <div style="margin-top:12px">
+              <label for="address">Address</label>
+              <textarea id="address" name="address" rows="3" placeholder="House, street, landmark" required></textarea>
+            </div>
+
+            <div class="form-row" style="margin-top:12px">
+              <div class="field">
+                <label for="city">City</label>
+                <input id="city" name="city" type="text" required>
+              </div>
+              <div class="field">
+                <label for="state">State</label>
+                <input id="state" name="state" type="text" required>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:12px">
+              <div class="field">
+                <label for="pincode">Pincode</label>
+                <input id="pincode" name="pincode" type="text" required>
+              </div>
+              <div class="field">
+                <label for="country">Country</label>
+                <input id="country" name="country" type="text" value="India" required>
+              </div>
+            </div>
+
+            <h4 style="margin-top:18px">Payment method</h4>
+            <div style="display:flex; gap:12px; margin-top:8px;">
+              <label style="display:flex; align-items:center; gap:8px;">
+                <input type="radio" name="payment" value="card" checked> Card
+              </label>
+              <label style="display:flex; align-items:center; gap:8px;">
+                <input type="radio" name="payment" value="upi"> UPI
+              </label>
+              <label style="display:flex; align-items:center; gap:8px;">
+                <input type="radio" name="payment" value="cod"> Cash on delivery
+              </label>
+            </div>
+
+            <div id="cardDetails" style="margin-top:12px">
+              <div class="form-row">
+                <div class="field">
+                  <label>Card number</label>
+                  <input id="cardNumber" type="text" placeholder="4242 4242 4242 4242" maxlength="19" />
+                </div>
+              </div>
+              <div class="form-row" style="margin-top:8px">
+                <div class="field">
+                  <label>Expiry</label>
+                  <input id="cardExpiry" type="text" placeholder="MM/YY" maxlength="5" />
+                </div>
+                <div class="field">
+                  <label>CVV</label>
+                  <input id="cardCvv" type="text" maxlength="4" placeholder="123" />
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:18px; display:flex; gap:12px; align-items:center;">
+              <button type="submit" class="btn-primary" id="placeOrderBtn">Place order</button>
+              <button type="button" class="btn btn-outline" id="saveForLaterBtn">Save for later</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Order confirmation place -->
+        <div id="orderConfirmation" class="card" style="display:none; margin-top:18px"></div>
+      </section>
+
+      <!-- RIGHT: order summary -->
+      <aside>
+        <div class="card">
+          <h3>Order summary</h3>
+          <div id="summaryItems" style="margin-top:12px"></div>
+          <div class="summary-footer">
+            <div>Subtotal</div>
+            <div id="summarySubtotal">₹0</div>
+          </div>
+          <div style="margin-top:10px; color:var(--muted)">Shipping calculated at next step</div>
+
+          <div style="margin-top:16px; display:flex; gap:10px;">
+            <button id="editCart" class="btn btn-outline">Edit cart</button>
+            <button id="applyCoupon" class="btn btn-outline">Apply coupon</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <h4>Need help?</h4>
+          <p class="muted">Contact: support@vurel.example or call +91 12345 67890</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+<script>
+/* Checkout logic: reads from vurel_cart_v1 */
+const CART_KEY = 'vurel_cart_v1';
+const ORDERS_KEY = 'vurel_orders_v1';
+
+function readCart(){ try{return JSON.parse(localStorage.getItem(CART_KEY))||[] }catch(e){return []} }
+function writeOrders(orders){ localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); }
+function formatINR(n){ return '₹' + Number(n).toLocaleString(); }
+
+function renderSummary(){
+  const itemsWrap = document.getElementById('summaryItems');
+  const subtotalEl = document.getElementById('summarySubtotal');
+  const cart = readCart();
+  if(cart.length === 0){
+    itemsWrap.innerHTML = '<div class="small-note">Your cart is empty. Add items before checkout.</div>';
+    subtotalEl.textContent = formatINR(0);
+    return;
+  }
+  itemsWrap.innerHTML = '';
+  let subtotal = 0;
+  cart.forEach(i=>{
+    const row = document.createElement('div');
+    row.className = 'summary-item';
+    row.innerHTML = `<div style="display:flex;gap:12px;align-items:center">
+        <img src="${i.img}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">
+        <div>
+          <div style="font-weight:600">${i.name}</div>
+          <div class="muted" style="font-size:13px">${i.qty||1} × ${formatINR(i.price)}</div>
+        </div>
+      </div>
+      <div style="font-weight:700">${formatINR((i.qty||1)*i.price)}</div>`;
+    itemsWrap.appendChild(row);
+    subtotal += (i.price*(i.qty||1));
+  });
+  subtotalEl.textContent = formatINR(subtotal);
+}
+
+/* show/hide card details depending on payment method */
+function initPaymentToggle(){
+  const radios = document.querySelectorAll('input[name="payment"]');
+  const cardBox = document.getElementById('cardDetails');
+  function update(){
+    const val = document.querySelector('input[name="payment"]:checked').value;
+    cardBox.style.display = (val === 'card') ? 'block' : 'none';
+  }
+  radios.forEach(r=> r.addEventListener('change', update));
+  update();
+}
+
+/* Basic validation */
+function validateForm(){
+  const form = document.getElementById('checkoutForm');
+  const required = ['fullName','email','phone','address','city','state','pincode','country'];
+  for(const id of required){
+    const el = document.getElementById(id);
+    if(!el || !el.value.trim()){
+      el.focus();
+      return {ok:false, msg: 'Please fill ' + id};
+    }
+  }
+  const cart = readCart();
+  if(cart.length === 0) return {ok:false, msg: 'Your cart is empty.'};
+  // if card selected do light checks
+  const pay = document.querySelector('input[name="payment"]:checked').value;
+  if(pay === 'card'){
+    const num = (document.getElementById('cardNumber').value || '').replace(/\s/g,'');
+    if(num.length < 12) return {ok:false, msg:'Enter a valid card number (demo).'};
+  }
+  return {ok:true};
+}
+
+/* Place order (mock) */
+document.getElementById('checkoutForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const v = validateForm();
+  if(!v.ok){ alert(v.msg); return; }
+  // prepare order
+  const cart = readCart();
+  const subtotal = cart.reduce((s,i)=> s + (i.price*(i.qty||1)), 0);
+  const order = {
+    id: 'ORD' + Date.now().toString(36).toUpperCase().slice(-8),
+    items: cart,
+    subtotal,
+    createdAt: new Date().toISOString(),
+    shipping: {
+      name: document.getElementById('fullName').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      pincode: document.getElementById('pincode').value.trim(),
+      state: document.getElementById('state').value.trim(),
+      country: document.getElementById('country').value.trim()
+    },
+    payment: document.querySelector('input[name="payment"]:checked').value,
+    status: 'processing'
+  };
+
+  // save order list to localStorage
+  try{
+    const existing = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+    existing.unshift(order);
+    writeOrders(existing);
+  }catch(err){
+    console.error(err);
+  }
+
+  // clear cart
+  localStorage.removeItem(CART_KEY);
+
+  // show confirmation
+  showOrderConfirmation(order);
+});
+
+/* Save for later: store form data in sessionStorage */
+document.getElementById('saveForLaterBtn').addEventListener('click', ()=>{
+  const formData = {
+    fullName: document.getElementById('fullName').value,
+    email: document.getElementById('email').value,
+    phone: document.getElementById('phone').value,
+    address: document.getElementById('address').value,
+    city: document.getElementById('city').value,
+    state: document.getElementById('state').value,
+    pincode: document.getElementById('pincode').value,
+    country: document.getElementById('country').value,
+    payment: document.querySelector('input[name="payment"]:checked').value
+  };
+  sessionStorage.setItem('vurel_checkout_form', JSON.stringify(formData));
+  alert('Saved for later.');
+});
+
+/* load saved form if any */
+function loadSavedForm(){
+  try{
+    const saved = JSON.parse(sessionStorage.getItem('vurel_checkout_form') || 'null');
+    if(!saved) return;
+    for(const k in saved){
+      const el = document.getElementById(k);
+      if(el) el.value = saved[k];
+      else if(k === 'payment'){
+        const r = document.querySelector(`input[name="payment"][value="${saved[k]}"]`);
+        if(r) r.checked = true;
+      }
+    }
+  }catch(e){}
+}
+
+/* show order confirmation */
+function showOrderConfirmation(order){
+  const wrap = document.getElementById('orderConfirmation');
+  wrap.style.display = 'block';
+  wrap.innerHTML = `
+    <div class="order-confirm">
+      <h2>Order placed successfully 🎉</h2>
+      <p class="muted">Order id: <strong>${order.id}</strong></p>
+      <p>We have emailed the order details to <strong>${order.shipping.email}</strong> (demo).</p>
+      <div style="margin-top:18px">
+        <a href="vurel.html" class="btn btn-outline">Continue shopping</a>
+        <button id="viewInvoice" class="btn-primary" style="margin-left:10px">View invoice</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('placeOrderBtn').disabled = true;
+  document.getElementById('viewInvoice').addEventListener('click', ()=> {
+    showInvoice(order);
+  });
+  // scroll to confirmation
+  wrap.scrollIntoView({behavior:'smooth'});
+}
+
+/* simple invoice in new window (data URL) */
+function showInvoice(order){
+  const html = `
+    <html>
+    <head><title>Invoice ${order.id}</title>
+      <style>body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;background:white;color:#111;padding:28px} h1{font-size:20px} table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #eee} .muted{color:#666}</style>
+    </head>
+    <body>
+      <h1>VUREL — Invoice</h1>
+      <p>Order id: <strong>${order.id}</strong></p>
+      <p class="muted">Date: ${new Date(order.createdAt).toLocaleString()}</p>
+      <table>
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>
+          ${order.items.map(i=>`<tr><td>${i.name}</td><td>${i.qty||1}</td><td>₹${(i.price*(i.qty||1)).toFixed(2)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <p style="font-weight:700">Subtotal: ₹${order.subtotal.toFixed(2)}</p>
+      <p class="muted">Shipping to: ${order.shipping.address}, ${order.shipping.city} - ${order.shipping.pincode}</p>
+    </body></html>
+  `;
+  const w = window.open('');
+  w.document.write(html);
+  w.document.close();
+}
+
+/* helper for selecting elements in this doc */
+function $$(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+/* edit cart button */
+document.getElementById('editCart').addEventListener('click', ()=> location.href = 'cart.html');
+
+/* demo apply coupon (no-op) */
+document.getElementById('applyCoupon').addEventListener('click', ()=> alert('No coupons available in demo.'));
+
+function init(){
+  renderSummary();
+  initPaymentToggle();
+  loadSavedForm();
+  // if cart empty, warn user but allow filling form
+  const cart = readCart();
+  if(cart.length === 0){
+    // optional: redirect to shop
+    // alert('Your cart is empty. Redirecting to shop.');
+    // location.href = 'vurel.html';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

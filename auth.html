@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login / Sign up — VUREL</title>
+
+  <!-- reuse your existing vurel fonts + main stylesheet -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* auth page specific */
+    body { background: var(--color-gray-100, #f5f5f5); min-height:100vh; }
+    .auth-wrap { max-width:1100px; margin: calc(var(--header-height,80px) + 36px) auto 80px; padding: 28px; display:grid; grid-template-columns: 1fr 420px; gap:28px; align-items:start; }
+    @media (max-width: 980px) { .auth-wrap { grid-template-columns: 1fr; padding:18px; margin-top: calc(var(--header-height,80px) + 20px); } }
+
+    .brand-panel {
+      background: linear-gradient(180deg, #fff 0%, #fbfbfb 100%);
+      border-radius: 12px;
+      padding: 36px;
+      box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,0.06));
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      justify-content:center;
+      align-items:flex-start;
+    }
+    .brand-logo { font-family: 'Montserrat',sans-serif; font-size:34px; font-weight:800; letter-spacing:0.2em; color:var(--color-black,#000); }
+    .brand-sub { color:var(--color-gray-600,#666); font-size:15px; max-width:560px; }
+
+    .auth-card {
+      background: var(--color-white,#fff);
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg,0 10px 30px rgba(0,0,0,0.06));
+    }
+
+    .tabs { display:flex; gap:8px; margin-bottom:18px; }
+    .tab { padding:10px 14px; font-weight:700; cursor:pointer; border-radius:10px; font-family:var(--font-heading, 'Montserrat'); text-transform:uppercase; letter-spacing:0.08em; font-size:13px; }
+    .tab.active { background:var(--color-black); color:var(--color-white); }
+    .tab.inactive { background:transparent; color:var(--color-gray-700); border:1px solid rgba(0,0,0,0.04); }
+
+    form .field { margin-bottom:12px; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; color:var(--color-gray-800); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"]{
+      width:100%; padding:12px 14px; border-radius:8px; border:1px solid var(--color-gray-300); background:transparent; font-size:14px;
+    }
+
+    .actions { display:flex; gap:12px; align-items:center; margin-top:10px; }
+    .muted { color:var(--color-gray-500,#888); font-size:13px; }
+
+    .divider { height:1px; background:linear-gradient(90deg,rgba(0,0,0,0.03),rgba(0,0,0,0.05)); margin:18px 0; border-radius:2px; }
+
+    .socials { display:flex; gap:10px; }
+    .social-btn { display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:8px; border:1px solid var(--color-gray-300); font-weight:600; background:transparent; }
+
+    .note { font-size:13px; color:var(--color-gray-500); margin-top:12px; }
+
+    /* small responsive helpers */
+    @media (max-width:480px){
+      .brand-panel { padding:20px; text-align:center; align-items:center; }
+      .auth-wrap { gap:16px; }
+      .brand-sub { max-width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- header: reuse same simple header so page matches visual style -->
+ 
+
+  <div class="auth-wrap container">
+    <!-- left: branding / info -->
+    <div class="brand-panel">
+      <div class="brand-logo">VUREL</div>
+      <div class="brand-sub">Premium menswear & lifestyle essentials crafted for men who choose boldness, style, and character. Create an account to save your orders, faster checkout and exclusive offers.</div>
+
+      <div style="margin-top:8px; display:flex; gap:10px; align-items:center;">
+        <div style="font-weight:700; color:var(--color-black)">New here?</div>
+        <div class="muted">Sign up to get early access to offers and save addresses for faster checkout.</div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div style="font-weight:700; margin-bottom:6px;">Or continue with</div>
+        <div class="socials">
+          <button class="social-btn">Google</button>
+          <button class="social-btn">Apple</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- right: auth card -->
+    <div class="auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:20px; font-weight:800;">Welcome back</div>
+        <div class="muted">Please login or create an account</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="tabs" role="tablist" aria-label="Auth tabs">
+        <div class="tab active" id="tabLogin" role="tab" aria-selected="true">Login</div>
+        <div class="tab inactive" id="tabSignup" role="tab" aria-selected="false">Sign up</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginPanel" role="tabpanel">
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" placeholder="••••••••" required>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <input id="remember" type="checkbox"> Remember me
+            </label>
+            <a href="#" id="forgotLink" class="muted">Forgot?</a>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Login</button>
+            <button type="button" id="guestBtn" class="btn btn-outline">Continue as guest</button>
+          </div>
+
+          <div id="loginMsg" class="note" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="signupPanel" role="tabpanel" style="display:none;">
+        <form id="signupForm" novalidate>
+          <div class="field">
+            <label for="signupName">Full name</label>
+            <input id="signupName" type="text" placeholder="Your name" required>
+          </div>
+
+          <div class="field">
+            <label for="signupEmail">Email</label>
+            <input id="signupEmail" type="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="signupPhone">Phone</label>
+            <input id="signupPhone" type="tel" placeholder="+91 98xxxxxxxx">
+          </div>
+
+          <div class="field">
+            <label for="signupPassword">Password</label>
+            <input id="signupPassword" type="password" placeholder="Choose a secure password" required>
+          </div>
+
+          <div class="field">
+            <label for="signupPassword2">Confirm password</label>
+            <input id="signupPassword2" type="password" placeholder="Confirm password" required>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Create account</button>
+            <button type="button" id="toLoginBtn" class="btn btn-outline">Have account? Login</button>
+          </div>
+
+          <div id="signupMsg" class="note" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- mobile menu markup (same as other pages) -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <div class="mobile-menu-header">
+      <span class="logo">VUREL</span>
+      <button class="mobile-menu-close" id="menuClose" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="mobile-nav">
+      <a href="vurel.html">Shop All</a>
+      <a href="collections.html">Collections</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+
+<script>
+/* Auth page JS: tabs, simple signup/login using localStorage, reuse cart badge updater */
+
+/* small selectors */
+const $ = (s, ctx=document) => ctx.querySelector(s);
+const $$ = (s, ctx=document) => Array.from((ctx||document).querySelectorAll(s));
+
+/* Header / menu init (same behavior as other pages) */
+(function(){
+  const header = document.querySelector('.header');
+  const menuBtn = document.getElementById('menuBtn');
+  const menuClose = document.getElementById('menuClose');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  function setScrolled(){
+    if(!header) return;
+    if(window.scrollY > 20) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    // if no announcement, attach header to top
+    const ann = document.querySelector('.announcement');
+    if(!ann && header) header.style.top = '0';
+    setScrolled();
+    window.addEventListener('scroll', setScrolled, {passive:true});
+  });
+
+  if(menuBtn && mobileMenu){
+    menuBtn.addEventListener('click', ()=> {
+      mobileMenu.style.display = 'block';
+      setTimeout(()=> mobileMenu.classList.add('open'), 20);
+      mobileMenu.setAttribute('aria-hidden','false');
+    });
+  }
+  if(menuClose && mobileMenu){
+    menuClose.addEventListener('click', ()=> {
+      mobileMenu.classList.remove('open');
+      mobileMenu.setAttribute('aria-hidden','true');
+      setTimeout(()=> mobileMenu.style.display = 'none', 300);
+    });
+  }
+})();
+
+/* CART BADGE UPDATE (same key as other pages) */
+(function(){
+  const CART_KEY = 'vurel_cart_v1';
+  function readCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch(e){ return []; } }
+  function updateCartBadge(){
+    const el = document.getElementById('cartCount');
+    if(!el) return;
+    const cart = readCart();
+    const total = cart.reduce((s,i)=> s + (i.qty||1), 0);
+    el.textContent = total;
+    el.style.display = total ? 'flex' : 'none';
+  }
+  document.addEventListener('DOMContentLoaded', updateCartBadge);
+})();
+
+/* AUTH logic: store users in localStorage under key vurel_users_v1 (demo only) */
+(function(){
+  const USERS_KEY = 'vurel_users_v1';
+
+  function readUsers(){
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function writeUsers(u){ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+  /* tab toggles */
+  const tabLogin = document.getElementById('tabLogin');
+  const tabSignup = document.getElementById('tabSignup');
+  const loginPanel = document.getElementById('loginPanel');
+  const signupPanel = document.getElementById('signupPanel');
+
+  function showLogin(){
+    tabLogin.classList.add('active'); tabLogin.classList.remove('inactive'); tabLogin.setAttribute('aria-selected','true');
+    tabSignup.classList.remove('active'); tabSignup.classList.add('inactive'); tabSignup.setAttribute('aria-selected','false');
+    loginPanel.style.display = '';
+    signupPanel.style.display = 'none';
+  }
+  function showSignup(){
+    tabSignup.classList.add('active'); tabSignup.classList.remove('inactive'); tabSignup.setAttribute('aria-selected','true');
+    tabLogin.classList.remove('active'); tabLogin.classList.add('inactive'); tabLogin.setAttribute('aria-selected','false');
+    signupPanel.style.display = '';
+    loginPanel.style.display = 'none';
+  }
+
+  tabLogin.addEventListener('click', showLogin);
+  tabSignup.addEventListener('click', showSignup);
+
+  // quick helpers
+  function showMsg(elId, text, isErr=false){
+    const el = document.getElementById(elId);
+    if(!el) return;
+    el.textContent = text;
+    el.style.color = isErr ? 'var(--color-error,#dc3545)' : 'var(--color-info,#17a2b8)';
+    setTimeout(()=> { if(el.textContent === text) el.textContent = ''; }, 4000);
+  }
+
+  /* Signup submit */
+  document.getElementById('signupForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+    const phone = document.getElementById('signupPhone').value.trim();
+    const pw = document.getElementById('signupPassword').value;
+    const pw2 = document.getElementById('signupPassword2').value;
+
+    if(!name || !email || !pw || !pw2){ showMsg('signupMsg','Please fill required fields', true); return; }
+    if(pw !== pw2){ showMsg('signupMsg','Passwords do not match', true); return; }
+    // simple email check
+    if(!/^\S+@\S+\.\S+$/.test(email)){ showMsg('signupMsg','Enter a valid email', true); return; }
+
+    const users = readUsers();
+    if(users.find(u => u.email === email)){ showMsg('signupMsg','Account already exists with this email', true); return; }
+
+    users.push({ id: 'U'+Date.now().toString(36).slice(-6).toUpperCase(), name, email, phone, password: pw });
+    writeUsers(users);
+    showMsg('signupMsg','Account created successfully — you can login now');
+    // switch to login
+    setTimeout(()=> showLogin(), 800);
+  });
+
+  /* Login submit */
+  document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+    const pw = document.getElementById('loginPassword').value;
+    if(!email || !pw){ showMsg('loginMsg','Please enter email and password', true); return; }
+    const users = readUsers();
+    const user = users.find(u => u.email === email && u.password === pw);
+    if(!user){ showMsg('loginMsg','Invalid credentials', true); return; }
+    showMsg('loginMsg','Login successful — redirecting...');
+    // store session (demo)
+    localStorage.setItem('vurel_session_v1', JSON.stringify({ userId: user.id, email: user.email, name: user.name, loggedAt: new Date().toISOString() }));
+    setTimeout(()=> { window.location.href = 'vurel.html'; }, 900);
+  });
+
+  /* other helpers */
+  document.getElementById('toLoginBtn').addEventListener('click', showLogin);
+  document.getElementById('guestBtn').addEventListener('click', ()=> location.href = 'vurel.html');
+
+  // show login by default
+  document.addEventListener('DOMContentLoaded', ()=> {
+    showLogin();
+  });
+})();
+</script>
+</body>
+</html>
